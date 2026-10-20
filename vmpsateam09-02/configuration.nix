@@ -1,4 +1,8 @@
 _: {
+  imports = [
+    ./networking.nix
+  ];
+
   networking.hostName = "vmpsateam09-02";
 
   fileSystems."/" = {
