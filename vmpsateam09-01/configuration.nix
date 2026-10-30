@@ -1,15 +1,8 @@
 _: {
   imports = [
     ./networking.nix
+    ./services/dhcp-server.nix
     ./services/dns-server.nix
-  ];
-
-  networking.nameservers = [
-    "127.0.0.1"
-    "131.159.254.1"
-  ];
-  networking.search = [
-    "psa-team9.cit.tum.de"
   ];
 
   networking.hostName = "vmpsateam09-01";

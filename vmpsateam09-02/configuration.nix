@@ -3,14 +3,6 @@ _: {
     ./networking.nix
   ];
 
-  networking.nameservers = [
-    "192.168.9.1"
-    "131.159.254.1"
-  ];
-  networking.search = [
-    "psa-team9.cit.tum.de"
-  ];
-
   networking.hostName = "vmpsateam09-02";
 
   fileSystems."/" = {
