@@ -1,6 +1,7 @@
 _: {
   imports = [
     ./networking.nix
+    ./services/database-client.nix
     ./services/dhcp-server.nix
     ./services/dns-server.nix
   ];

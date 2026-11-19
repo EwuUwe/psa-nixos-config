@@ -1,6 +1,7 @@
 _: {
   imports = [
     ./networking.nix
+    ./services/database.nix
     ./services/webserver.nix
   ];
 
