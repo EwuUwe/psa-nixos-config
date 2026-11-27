@@ -1,6 +1,7 @@
 _: {
   imports = [
     ./networking.nix
+    ./services/webserver.nix
   ];
 
   networking.hostName = "vmpsateam09-02";

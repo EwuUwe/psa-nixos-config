@@ -32,6 +32,7 @@ in {
       noProxy = lib.concatStringsSep "," (
         ["localhost" "127.0.0.1" "::1"]
         ++ allowedNetworks
+        ++ map (team: ".psa-team${toString team}.cit.tum.de") (lib.range 1 9)
       );
     };
 
