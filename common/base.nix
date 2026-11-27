@@ -11,6 +11,11 @@ _: {
   };
 
   networking.useNetworkd = true;
+
+  # Ignore VirtualBox NAT's DHCP DNS so all queries go through our BIND server.
+  networking.interfaces.enp0s3.useDHCP = true;
+  systemd.network.networks."40-enp0s3".dhcpV4Config.UseDNS = false;
+
   time.timeZone = "Europe/Berlin";
 
   services.openssh = {
