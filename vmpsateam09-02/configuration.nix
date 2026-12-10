@@ -3,6 +3,7 @@ _: {
     ./networking.nix
     ./webserver.nix
     ./services/database.nix
+    ./services/vaultwarden.nix
   ];
 
   nixpkgs.hostPlatform = "x86_64-linux";
