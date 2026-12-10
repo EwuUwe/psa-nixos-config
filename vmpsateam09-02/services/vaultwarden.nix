@@ -1,6 +1,5 @@
 {config, ...}: let
   domain = "vault.psa-team9.cit.tum.de";
-  port = 8222;
 in {
   sops.secrets = {
     "vaultwarden/env" = {
@@ -13,36 +12,40 @@ in {
   services.vaultwarden = {
     enable = true;
     dbBackend = "postgresql";
+    inherit domain;
+
     config = {
-      DOMAIN = "https://${domain}";
       SIGNUPS_ALLOWED = false;
       ROCKET_ADDRESS = "127.0.0.1";
-      ROCKET_PORT = port;
+      ROCKET_PORT = 8222;
     };
     environmentFile = config.sops.secrets."vaultwarden/env".path;
+    configureNginx = true;
   };
 
-  services.nginx = {
-    recommendedProxySettings = true;
-    virtualHosts.${domain} = {
-      forceSSL = true;
-      listen = [
-        {
-          addr = "192.168.9.2";
-          port = 80;
-        }
-        {
-          addr = "192.168.9.2";
-          port = 443;
-          ssl = true;
-        }
-      ];
-      sslCertificate = "/var/lib/psa-web/server.crt";
-      sslCertificateKey = "/var/lib/psa-web/server.key";
-      locations."/" = {
-        proxyPass = "http://127.0.0.1:${toString port}";
-        proxyWebsockets = true;
-      };
-    };
+  services.nginx.virtualHosts.${domain} = {
+    # Serve vault.<domain> internally on 192.168.9.2 and catch VirtualBox NAT port-forwards on 0.0.0.0.
+    listen = [
+      {
+        addr = "192.168.9.2";
+        port = 80;
+      }
+      {
+        addr = "192.168.9.2";
+        port = 443;
+        ssl = true;
+      }
+      {
+        addr = "0.0.0.0";
+        port = 80;
+      }
+      {
+        addr = "0.0.0.0";
+        port = 443;
+        ssl = true;
+      }
+    ];
+    sslCertificate = "/var/lib/psa-web/server.crt";
+    sslCertificateKey = "/var/lib/psa-web/server.key";
   };
 }
