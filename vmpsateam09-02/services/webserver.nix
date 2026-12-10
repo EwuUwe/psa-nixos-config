@@ -14,11 +14,11 @@
     listen = [
       {
         addr = ip;
-        port = 80;
+        port = 81;
       }
       {
         addr = ip;
-        port = 443;
+        port = 444;
         ssl = true;
       }
     ];
@@ -54,6 +54,8 @@
     '';
   };
 in {
+  networking.firewall.allowedTCPPorts = [81 444];
+
   services.nginx = {
     enable = true;
     logError = "/var/log/nginx/error.log warn";
@@ -119,10 +121,11 @@ in {
     script = ''
       if [ ! -s /var/lib/psa-web/server.key ] || \
          ! ${pkgs.openssl}/bin/openssl x509 -in /var/lib/psa-web/server.crt -noout -checkhost ${mainHost} >/dev/null 2>&1 || \
-         ! ${pkgs.openssl}/bin/openssl x509 -in /var/lib/psa-web/server.crt -noout -checkhost web2.${domain} >/dev/null 2>&1; then
+         ! ${pkgs.openssl}/bin/openssl x509 -in /var/lib/psa-web/server.crt -noout -checkhost web2.${domain} >/dev/null 2>&1 || \
+         ! ${pkgs.openssl}/bin/openssl x509 -in /var/lib/psa-web/server.crt -noout -checkhost vault.${domain} >/dev/null 2>&1; then
         ${pkgs.openssl}/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
           -subj '/CN=${mainHost}' \
-          -addext 'subjectAltName=DNS:${mainHost},DNS:web2.${domain},DNS:web3.${domain},IP:192.168.9.2,IP:192.168.9.3' \
+          -addext 'subjectAltName=DNS:${mainHost},DNS:web2.${domain},DNS:web3.${domain},DNS:vault.${domain},IP:192.168.9.2,IP:192.168.9.3' \
           -keyout /var/lib/psa-web/server.key -out /var/lib/psa-web/server.crt
         chmod 0640 /var/lib/psa-web/server.key
       fi
