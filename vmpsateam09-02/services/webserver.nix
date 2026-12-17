@@ -7,6 +7,7 @@
   domain = "psa-team9.cit.tum.de";
   mainHost = "vmpsateam09-02.${domain}";
   users = lib.filterAttrs (_: user: user.isNormalUser) config.users.users;
+  teamUsers = lib.filterAttrs (name: _: builtins.elem name ["u_breich" "u_xoswal"]) users;
   nginx = config.services.nginx;
 
   site = ip: root: {
@@ -62,14 +63,14 @@ in {
     '';
     virtualHosts = {
       "${mainHost}" =
-        (site "192.168.9.2" ../websites/main)
+        (site "192.168.9.2" "/mnt/raid/www/main")
         // {
           default = true;
           locations = userLocations;
         };
-      "web2.${domain}" = site "192.168.9.2" ../websites/web2;
+      "web2.${domain}" = site "192.168.9.2" "/mnt/raid/www/web2";
       "web3.${domain}" =
-        (site "192.168.9.3" ../websites/web3)
+        (site "192.168.9.3" "/mnt/raid/www/web3")
         // {
           default = true;
         };
@@ -91,12 +92,21 @@ in {
     })
     users;
 
-  systemd.tmpfiles.rules = lib.concatLists (lib.mapAttrsToList (name: user: [
-      "a+ ${user.home} - - - - u:${nginx.user}:--x"
-      "d ${user.home}/.html-data 0755 ${name} ${user.group} -"
-      "d ${user.home}/.cgi-bin 0700 ${name} ${user.group} -"
-    ])
-    users);
+  systemd.tmpfiles.rules = lib.mkMerge [
+    [
+      "C /mnt/raid/www/main 0755 root root - ${../websites/main}"
+      "C /mnt/raid/www/web2 0755 root root - ${../websites/web2}"
+      "C /mnt/raid/www/web3 0755 root root - ${../websites/web3}"
+    ]
+    # Run after fileserver.nix's `d /mnt/raid/home/<user> 0700` and set the ACL mask explicitly
+    # so `chmod 0700` does not leave `user:nginx:--x` masked to `---`.
+    (lib.mkAfter (lib.concatLists (lib.mapAttrsToList (name: user: [
+        "a+ /mnt/raid/home/${name} - - - - u:${nginx.user}:--x,m::--x"
+        "d /mnt/raid/home/${name}/.html-data 0755 ${name} ${user.group} -"
+        "d /mnt/raid/home/${name}/.cgi-bin 0700 ${name} ${user.group} -"
+      ])
+      teamUsers)))
+  ];
 
   systemd.services.nginx = {
     requires = ["psa-web-certificate.service"];

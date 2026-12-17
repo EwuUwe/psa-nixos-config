@@ -15,6 +15,7 @@ in {
     inherit domain;
 
     config = {
+      DATA_FOLDER = "/mnt/raid/vaultwarden";
       SIGNUPS_ALLOWED = false;
       ROCKET_ADDRESS = "127.0.0.1";
       ROCKET_PORT = 8222;
@@ -22,6 +23,8 @@ in {
     environmentFile = config.sops.secrets."vaultwarden/env".path;
     configureNginx = true;
   };
+
+  systemd.services.vaultwarden.serviceConfig.ReadWritePaths = ["/mnt/raid/vaultwarden"];
 
   services.nginx.virtualHosts.${domain} = {
     # Serve vault.<domain> internally on 192.168.9.2 and catch VirtualBox NAT port-forwards on 0.0.0.0.
