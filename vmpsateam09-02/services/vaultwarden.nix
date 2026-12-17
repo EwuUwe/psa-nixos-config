@@ -16,6 +16,7 @@ in {
     inherit domain;
 
     config = {
+      DATA_FOLDER = "/mnt/raid/vaultwarden";
       SIGNUPS_ALLOWED = false;
       ROCKET_ADDRESS = "127.0.0.1";
       ROCKET_PORT = port;
@@ -23,6 +24,8 @@ in {
     environmentFile = config.sops.secrets."vaultwarden/env".path;
     configureNginx = true;
   };
+
+  systemd.services.vaultwarden.serviceConfig.ReadWritePaths = ["/mnt/raid/vaultwarden"];
 
   services.nginx.virtualHosts.${domain} = {
     sslCertificate = "/var/lib/psa-web/server.crt";

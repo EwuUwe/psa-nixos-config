@@ -4,7 +4,7 @@ umask 077
 
 export PGPASSFILE=/run/secrets/rendered/psa-admin.pgpass
 
-backup_root=/var/backup/postgresql
+backup_root=/mnt/raid/backup/postgresql
 backup_dir="$backup_root/$(date -u +%Y-%m-%dT%H-%M-%SZ)"
 partial_dir="$backup_dir.partial"
 

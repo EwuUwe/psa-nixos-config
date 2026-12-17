@@ -51,6 +51,7 @@ in {
   services.postgresql = {
     enable = true;
     package = postgres;
+    dataDir = "/mnt/raid/postgresql/18";
     enableTCPIP = true;
     initialScript = config.sops.templates."psa-database.sql".path;
     settings.password_encryption = "scram-sha-256";
@@ -75,7 +76,10 @@ in {
   networking.firewall.extraInputRules = ''
     ip saddr 192.168.9.1 ip daddr 192.168.9.2 tcp dport 5432 accept
   '';
-  systemd.tmpfiles.rules = ["d /var/backup/postgresql 0700 postgres postgres -"];
+  systemd.tmpfiles.rules = [
+    "d /mnt/raid/postgresql/18 0700 postgres postgres -"
+    "d /mnt/raid/backup/postgresql 0700 postgres postgres -"
+  ];
 
   systemd.services.postgres-backup = {
     startAt = "*-*-* 03:00:00";

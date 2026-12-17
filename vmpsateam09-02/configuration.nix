@@ -2,6 +2,7 @@ _: {
   imports = [
     ./networking.nix
     ./services/database.nix
+    ./services/fileserver.nix
     ./services/vaultwarden.nix
     ./services/webserver.nix
   ];
