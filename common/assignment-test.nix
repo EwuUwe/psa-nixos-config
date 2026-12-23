@@ -10,5 +10,6 @@
     "L+ /root/psa_test_lib.sh - - - - ${./scripts/lib.sh}"
     "L+ /root/test_PSA_02.sh - - - - ${./scripts/test_PSA_02.sh}"
     "L+ /root/test_PSA_03.sh - - - - ${./scripts/test_PSA_03.sh}"
+    "L+ /root/test_PSA_04.sh - - - - ${./scripts/test_PSA_04.sh}"
   ];
 }
