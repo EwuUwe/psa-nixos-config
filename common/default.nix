@@ -4,6 +4,7 @@ _: {
     ./autofs.nix
     ./base.nix
     ./firewall.nix
+    ./ldap-client.nix
     ./sops.nix
     ./users.nix
   ];

@@ -22,7 +22,7 @@ _: {
     enable = true;
     settings = {
       PermitRootLogin = "prohibit-password";
-      PasswordAuthentication = false;
+      PasswordAuthentication = true;
     };
   };
 

@@ -1,6 +1,6 @@
 $TTL 86400
 @ IN SOA ns.psa-team9.cit.tum.de. root.psa-team9.cit.tum.de. (
-    2026121701 ; Serial (YYYYMMDDNN)
+    2026122201 ; Serial (YYYYMMDDNN)
     7200       ; Refresh (2 hours)
     3600       ; Retry (1 hour)
     1209600    ; Expire (2 weeks)
@@ -27,3 +27,4 @@ web2                IN  CNAME   vmpsateam09-02.psa-team9.cit.tum.de.
 web3                IN  A       192.168.9.3
 vault               IN  CNAME   vmpsateam09-02.psa-team9.cit.tum.de.
 fileserver          IN  CNAME   vmpsateam09-02.psa-team9.cit.tum.de.
+ldap                IN  CNAME   vmpsateam09-02.psa-team9.cit.tum.de.

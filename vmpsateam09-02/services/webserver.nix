@@ -6,8 +6,8 @@
 }: let
   domain = "psa-team9.cit.tum.de";
   mainHost = "vmpsateam09-02.${domain}";
-  users = lib.filterAttrs (_: user: user.isNormalUser) config.users.users;
-  teamUsers = lib.filterAttrs (name: _: builtins.elem name ["u_breich" "u_xoswal"]) users;
+  participants = import ../../common/participants.nix;
+  teamUsers = ["u_breich" "u_xoswal"];
   nginx = config.services.nginx;
 
   site = ip: root: {
@@ -29,11 +29,11 @@
   };
 
   userLocations =
-    lib.concatMapAttrs (name: user: {
+    lib.concatMapAttrs (name: _: {
       "= /~${name}".return = "301 /~${name}/";
-      "/~${name}/".alias = "${user.home}/.html-data/";
+      "/~${name}/".alias = "/home/${name}/.html-data/";
       "^~ /~${name}/cgi-bin/" = {
-        alias = "${user.home}/.cgi-bin/";
+        alias = "/home/${name}/.cgi-bin/";
         extraConfig = ''
           include ${pkgs.nginx}/conf/fastcgi_params;
           fastcgi_param SCRIPT_FILENAME $request_filename;
@@ -41,7 +41,7 @@
         '';
       };
     })
-    users;
+    participants;
 
   rotation = {
     frequency = "daily";
@@ -78,10 +78,10 @@ in {
   };
 
   services.fcgiwrap.instances =
-    lib.mapAttrs (name: user: {
+    lib.mapAttrs (name: _: {
       process = {
         user = name;
-        group = user.group;
+        group = "users";
       };
       socket = {
         address = "/run/fcgiwrap-${name}.sock";
@@ -90,7 +90,7 @@ in {
         mode = "0600";
       };
     })
-    users;
+    participants;
 
   systemd.tmpfiles.rules = lib.mkMerge [
     [
@@ -100,12 +100,12 @@ in {
     ]
     # Run after fileserver.nix's `d /mnt/raid/home/<user> 0700` and set the ACL mask explicitly
     # so `chmod 0700` does not leave `user:nginx:--x` masked to `---`.
-    (lib.mkAfter (lib.concatLists (lib.mapAttrsToList (name: user: [
+    (lib.mkAfter (lib.concatMap (name: [
         "a+ /mnt/raid/home/${name} - - - - u:${nginx.user}:--x,m::--x"
-        "d /mnt/raid/home/${name}/.html-data 0755 ${name} ${user.group} -"
-        "d /mnt/raid/home/${name}/.cgi-bin 0700 ${name} ${user.group} -"
+        "d /mnt/raid/home/${name}/.html-data 0755 ${name} users -"
+        "d /mnt/raid/home/${name}/.cgi-bin 0700 ${name} users -"
       ])
-      teamUsers)))
+      teamUsers))
   ];
 
   systemd.services.nginx = {

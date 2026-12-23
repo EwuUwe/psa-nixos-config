@@ -3,6 +3,7 @@ _: {
     ./networking.nix
     ./services/database.nix
     ./services/fileserver.nix
+    ./services/ldap-server.nix
     ./services/vaultwarden.nix
     ./services/webserver.nix
   ];
