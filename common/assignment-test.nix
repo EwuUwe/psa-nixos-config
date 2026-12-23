@@ -13,5 +13,6 @@
     "L+ /root/test_PSA_04.sh - - - - ${./scripts/test_PSA_04.sh}"
     "L+ /root/test_PSA_05.sh - - - - ${./scripts/test_PSA_05.sh}"
     "L+ /root/test_PSA_06.sh - - - - ${./scripts/test_PSA_06.sh}"
+    "L+ /root/test_PSA_07.sh - - - - ${./scripts/test_PSA_07.sh}"
   ];
 }
